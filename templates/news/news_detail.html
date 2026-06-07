@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}{{ news.title }} — ОРБИТА{% endblock %}
+
+{% block content %}
+<article class="article">
+    <a href="{% url 'news_list' %}" class="back-link">← Назад к новостям</a>
+    <span class="eyebrow">Новость</span>
+    <h1>{{ news.title }}</h1>
+    <div class="meta">
+        <span>✍️ {{ news.author.username }}</span>
+        <span>🗓️ {{ news.pub_date|date:"d E Y, H:i" }}</span>
+    </div>
+
+    {% if news.image %}
+        <img src="{{ news.image.url }}" alt="{{ news.title }}" class="cover">
+    {% endif %}
+
+    <div class="text">{{ news.content }}</div>
+</article>
+
+<section class="comments">
+    <h2>Комментарии ({{ comments.count }})</h2>
+
+    {% for comment in comments %}
+        <div class="comment">
+            <div class="head">
+                <span class="who">{{ comment.user.username }}</span>
+                <span class="when">{{ comment.created_at|date:"d.m.Y H:i" }}</span>
+            </div>
+            <div>{{ comment.text }}</div>
+        </div>
+    {% empty %}
+        <p style="color:var(--muted);">Комментариев пока нет. Будьте первым!</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+        <form method="post" class="comment-form">
+            {% csrf_token %}
+            {{ form.text }}
+            <button type="submit" class="btn btn-accent">Отправить</button>
+        </form>
+    {% else %}
+        <p class="login-hint">
+            Чтобы оставить комментарий, <a href="{% url 'login' %}">войдите</a>
+            или <a href="{% url 'register' %}">зарегистрируйтесь</a>.
+        </p>
+    {% endif %}
+</section>
+{% endblock %}

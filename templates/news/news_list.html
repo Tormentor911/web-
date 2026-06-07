@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Новости — ОРБИТА{% endblock %}
+
+{% block content %}
+<div class="section-head">
+    <div>
+        <span class="eyebrow">Лента</span>
+        <h2>Все новости</h2>
+    </div>
+</div>
+
+<form method="get" class="toolbar">
+    <div class="search-box">
+        <input type="text" name="q" value="{{ query }}" class="form-input" placeholder="Поиск по названию…">
+        <button type="submit" class="btn btn-accent">Найти</button>
+    </div>
+    <input type="hidden" name="order" value="{{ order }}">
+    <a href="?q={{ query }}&order={{ toggle_order }}" class="btn btn-ghost">
+        {% if order == 'new' %}Сначала старые ↑{% else %}Сначала новые ↓{% endif %}
+    </a>
+</form>
+
+{% if query %}
+    <p style="color:var(--muted); margin-bottom:18px;">Результаты по запросу «{{ query }}»:</p>
+{% endif %}
+
+<div class="news-grid">
+    {% for item in news_list %}
+        <a href="{% url 'news_detail' item.pk %}" class="news-card">
+            <div class="thumb {% if not item.image %}empty{% endif %}">
+                {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.title }}">{% else %}◉{% endif %}
+            </div>
+            <div class="body">
+                <div class="meta">
+                    <span>{{ item.author.username }}</span>
+                    <span>{{ item.pub_date|date:"d.m.Y H:i" }}</span>
+                </div>
+                <h3>{{ item.title }}</h3>
+                <p class="excerpt">{{ item.short_content }}</p>
+                <span class="more">Читать →</span>
+            </div>
+        </a>
+    {% empty %}
+        <div class="empty-state">
+            {% if query %}Ничего не найдено по запросу «{{ query }}».{% else %}Новостей пока нет.{% endif %}
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
